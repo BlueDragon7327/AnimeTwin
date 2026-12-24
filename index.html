@@ -1,0 +1,2199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AnimeTwin — Anime Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #16131d;
+    --bg-elev:     #1f1b29;
+    --card:        #262134;
+    --card-hover:  #302942;
+    --glass:       rgba(31, 27, 41, 0.82);
+    --fg:          #fdf8f5;
+    --muted:       #b8aec8;
+    --faint:       #7c728d;
+    --border:      rgba(255, 240, 230, 0.09);
+    --border-hi:   rgba(255, 240, 230, 0.18);
+    --accent:      #ff8566;
+    --accent-glow: rgba(255, 133, 102, 0.22);
+    --accent-soft: rgba(255, 133, 102, 0.14);
+    --gold:        #ffca64;
+    --mint:        #6ee7b7;
+    --danger:      #ff6b81;
+    --radius-xl:   26px;
+    --radius-lg:   20px;
+    --radius-md:   14px;
+    --radius-sm:   10px;
+    --font-head:   'Fredoka', system-ui, sans-serif;
+    --font-body:   'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono:   'JetBrains Mono', monospace;
+    --spring:      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.theme-latte {
+    --bg:          #1c1614;
+    --bg-elev:     #261e1b;
+    --card:        #312723;
+    --card-hover:  #3d302b;
+    --glass:       rgba(38, 30, 27, 0.85);
+    --accent:      #f59e0b;
+    --accent-glow: rgba(245, 158, 11, 0.22);
+    --accent-soft: rgba(245, 158, 11, 0.15);
+  }
+
+  body.theme-matcha {
+    --bg:          #121916;
+    --bg-elev:     #19231f;
+    --card:        #212f29;
+    --card-hover:  #2a3c35;
+    --glass:       rgba(25, 35, 31, 0.85);
+    --accent:      #6ee7b7;
+    --accent-glow: rgba(110, 231, 183, 0.20);
+    --accent-soft: rgba(110, 231, 183, 0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image: 
+      radial-gradient(circle at 12% 8%, var(--accent-glow), transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.10), transparent 42%);
+    background-attachment: fixed;
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-head);
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+
+  /* ─── Cozy Floating Header / Omnibar ─────────────────────────── */
+  .top-shell {
+    position: sticky;
+    top: 12px;
+    z-index: 40;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 12px 22px 0;
+  }
+  .navbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--border-hi);
+    border-radius: 999px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s var(--spring), border-color 0.25s;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 99px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s var(--spring);
+  }
+  .brand:hover { transform: scale(1.03); }
+  .brand-blob {
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), #ff5e7e);
+    display: grid;
+    place-items: center;
+    color: #16131d;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 21px;
+    box-shadow: 0 6px 16px var(--accent-glow);
+  }
+  .brand-name {
+    font-family: var(--font-head);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Omnibar Search */
+  .omni-wrap {
+    flex: 1;
+    max-width: 540px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .omni-wrap svg.search-ic {
+    position: absolute;
+    left: 16px;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: color 0.2s;
+  }
+  .omni-input {
+    width: 100%;
+    padding: 11px 42px 11px 46px;
+    border-radius: 99px;
+    border: 1.5px solid var(--border);
+    background: rgba(15, 12, 22, 0.55);
+    color: var(--fg);
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.25s var(--spring);
+  }
+  .omni-input::placeholder { color: var(--faint); }
+  .omni-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(15, 12, 22, 0.85);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .omni-clear {
+    position: absolute;
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--muted);
+    display: none;
+    place-items: center;
+    font-size: 16px;
+    transition: 0.15s;
+  }
+  .omni-clear.show { display: grid; }
+  .omni-clear:hover { color: var(--fg); background: var(--card-hover); }
+
+  /* Mode Pills */
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.22s var(--spring);
+    white-space: nowrap;
+  }
+  .pill-btn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+  .pill-btn:hover {
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateY(-1px);
+  }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #16131d;
+    box-shadow: 0 8px 20px var(--accent-glow);
+  }
+  .pill-btn .badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.18);
+  }
+  .pill-btn:not(.active) .badge {
+    background: var(--card);
+    color: var(--fg);
+  }
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    transition: all 0.22s var(--spring);
+    flex: none;
+  }
+  .icon-btn:hover {
+    background: var(--card-hover);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: rotate(12deg) scale(1.06);
+  }
+  .icon-btn svg { width: 19px; height: 19px; }
+
+  /* ─── Main Hub Container ─────────────────────────────────────── */
+  .hub {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 20px 22px 80px;
+  }
+
+  /* ─── Cozy Spotlight Hero + Quick Filters ────────────────────── */
+  .spotlight {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border-hi);
+    min-height: 320px;
+    display: flex;
+    align-items: flex-end;
+    padding: 32px;
+    margin-bottom: 22px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+    isolation: isolate;
+  }
+  .spotlight-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 25%;
+    z-index: -2;
+    transition: transform 0.8s var(--spring), opacity 0.4s;
+    filter: saturate(1.15);
+  }
+  .spotlight:hover .spotlight-bg { transform: scale(1.03); }
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: 
+      linear-gradient(90deg, rgba(22, 19, 29, 0.96) 0%, rgba(22, 19, 29, 0.82) 48%, rgba(22, 19, 29, 0.25) 100%),
+      linear-gradient(0deg, rgba(22, 19, 29, 0.95) 0%, transparent 65%);
+  }
+  .spotlight-content {
+    max-width: 650px;
+    animation: fadeUp 0.5s var(--spring);
+  }
+  .cozy-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(255, 133, 102, 0.3);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .spotlight h1 {
+    font-size: clamp(26px, 3.5vw, 42px);
+    line-height: 1.12;
+    margin-bottom: 10px;
+  }
+  .spotlight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .chip {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--fg);
+    backdrop-filter: blur(8px);
+  }
+  .chip.gold {
+    background: rgba(255, 202, 100, 0.18);
+    color: var(--gold);
+  }
+  .spotlight-desc {
+    color: var(--muted);
+    font-size: 14.5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 18px;
+    max-width: 58ch;
+  }
+  .spotlight-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-big {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 24px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 15px;
+    transition: all 0.22s var(--spring);
+  }
+  .btn-big svg { width: 20px; height: 20px; }
+  .btn-primary {
+    background: var(--accent);
+    color: #16131d;
+    box-shadow: 0 10px 24px var(--accent-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.02);
+    filter: brightness(1.06);
+  }
+  .btn-soft {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--fg);
+    border: 1px solid var(--border-hi);
+    backdrop-filter: blur(10px);
+  }
+  .btn-soft:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-2px);
+  }
+
+  /* ─── Quick Genre & Filter Ribbon ────────────────────────────── */
+  .filter-ribbon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 14px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .filter-ribbon::-webkit-scrollbar { display: none; }
+  .genre-pill {
+    padding: 9px 17px;
+    border-radius: 99px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+    transition: all 0.2s var(--spring);
+  }
+  .genre-pill:hover {
+    color: var(--fg);
+    background: var(--card);
+    transform: translateY(-2px);
+  }
+  .genre-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .ribbon-select {
+    appearance: none;
+    padding: 9px 32px 9px 15px;
+    border-radius: 99px;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b8aec8' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+    border: 1px solid var(--border-hi);
+    color: var(--fg);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: none;
+  }
+
+  /* ─── Section Shelves & Cozy Cards ───────────────────────────── */
+  .shelf { margin-top: 28px; }
+  .shelf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .shelf-title {
+    font-size: clamp(20px, 2.2vw, 25px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .shelf-title .sub {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--faint);
+  }
+  .shelf-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 200px;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 6px 4px 16px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: var(--card-hover) transparent;
+  }
+  .shelf-rail::-webkit-scrollbar { height: 7px; }
+  .shelf-rail::-webkit-scrollbar-thumb { background: var(--card-hover); border-radius: 99px; }
+
+  .anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .cozy-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    padding: 10px;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: transform 0.28s var(--spring), background 0.22s, border-color 0.22s, box-shadow 0.28s;
+    animation: popIn 0.38s var(--spring) backwards;
+  }
+  .cozy-card:hover {
+    transform: translateY(-7px) scale(1.015);
+    background: var(--card);
+    border-color: var(--border-hi);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.42);
+  }
+  .card-art {
+    position: relative;
+    aspect-ratio: 2 / 2.85;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--card);
+  }
+  .card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s var(--spring);
+  }
+  .cozy-card:hover .card-art img { transform: scale(1.06); }
+  .card-play-pill {
+    position: absolute;
+    inset: 0;
+    background: rgba(22, 19, 29, 0.45);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+  .cozy-card:hover .card-play-pill { opacity: 1; }
+  .card-play-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #16131d;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    transform: scale(0.85);
+    transition: transform 0.25s var(--spring);
+  }
+  .cozy-card:hover .card-play-circle { transform: scale(1); }
+  .card-play-circle svg { width: 22px; height: 22px; margin-left: 2px; }
+
+  .card-floating-tags {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .mini-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(22, 19, 29, 0.82);
+    backdrop-filter: blur(8px);
+    color: var(--fg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .mini-badge.score { color: var(--gold); }
+  .mini-badge.ep-tag { color: var(--accent); }
+
+  .card-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(22, 19, 29, 0.85);
+    color: var(--fg);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: 0.18s;
+  }
+  .cozy-card:hover .card-remove { opacity: 1; }
+  .card-remove:hover { background: var(--danger); color: #fff; }
+
+  .card-body {
+    padding: 10px 4px 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ─── Theater Overlay Drawer (Single-Page Watch View) ────────── */
+  .theater-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(10, 8, 15, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s var(--spring);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .theater-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .theater-sheet {
+    width: min(1440px, 96vw);
+    height: 92vh;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-hi);
+    border-bottom: 0;
+    border-radius: 30px 30px 0 0;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(100%);
+    transition: transform 0.42s var(--spring);
+  }
+  .theater-backdrop.open .theater-sheet {
+    transform: translateY(0);
+  }
+
+  .theater-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+  .theater-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .theater-title-wrap img {
+    width: 42px;
+    height: 56px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex: none;
+  }
+  .theater-title-text h2 {
+    font-size: clamp(18px, 2vw, 23px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .theater-title-text .now-playing-pill {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .theater-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .close-theater {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+  .close-theater:hover {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .theater-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .theater-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 22px;
+    align-items: start;
+  }
+
+  /* Video Player Box (Player 2 Only) */
+  .player-stage {
+    background: #09070d;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--border-hi);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .player-stage iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    display: block;
+    background: #000;
+  }
+  .player-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .ep-step-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 99px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 13.5px;
+    transition: 0.18s;
+  }
+  .step-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--bg-elev);
+    padding: 4px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    gap: 4px;
+  }
+  .lang-switch button {
+    padding: 6px 16px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 12.5px;
+    color: var(--muted);
+    transition: 0.18s;
+  }
+  .lang-switch button.active {
+    background: var(--accent);
+    color: #16131d;
+  }
+
+  /* Episode Navigator (Handles 1,100+ Episodes Smoothly!) */
+  .ep-box {
+    background: var(--card);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-xl);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 620px;
+  }
+  .ep-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ep-box-head h3 { font-size: 19px; }
+  .ep-total-pill {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Range Chunks for Long Anime (e.g. One Piece 1-100, 101-200...) */
+  .ep-ranges {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+  }
+  .ep-ranges:empty { display: none; }
+  .range-chip {
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.15s;
+  }
+  .range-chip:hover { color: var(--fg); border-color: var(--border-hi); }
+  .range-chip.active {
+    background: var(--accent);
+    color: #16131d;
+    border-color: var(--accent);
+  }
+
+  .ep-jump-row {
+    display: flex;
+    gap: 8px;
+  }
+  .ep-jump-input {
+    flex: 1;
+    padding: 9px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    font-size: 13.5px;
+  }
+  .ep-jump-input:focus { outline: none; border-color: var(--accent); }
+
+  .ep-grid-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+    padding-right: 4px;
+    max-height: 410px;
+  }
+  .ep-grid-scroll::-webkit-scrollbar { width: 5px; }
+  .ep-grid-scroll::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px; }
+
+  .ep-pill {
+    padding: 11px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 13.5px;
+    text-align: center;
+    transition: all 0.16s var(--spring);
+  }
+  .ep-pill:hover {
+    background: var(--card-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .ep-pill.active {
+    background: var(--accent);
+    color: #16131d;
+    border-color: var(--accent);
+    box-shadow: 0 6px 16px var(--accent-glow);
+    font-weight: 700;
+  }
+
+  /* Synopsis + Related Inside Drawer */
+  .theater-info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .syn-text {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+    margin-top: 8px;
+  }
+  .rel-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .rel-mini-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: 0.18s;
+  }
+  .rel-mini-card:hover {
+    background: var(--card-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .rel-mini-card img {
+    width: 44px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex: none;
+  }
+  .rel-mini-title {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ─── Cozy Vibe / Theme Popover ──────────────────────────────── */
+  .vibe-popover {
+    position: fixed;
+    top: 76px;
+    right: 26px;
+    z-index: 80;
+    width: 280px;
+    background: var(--card);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    display: none;
+    animation: popIn 0.22s var(--spring);
+  }
+  .vibe-popover.open { display: block; }
+  .vibe-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .vibe-row:last-child { border-bottom: 0; }
+  .theme-dots { display: flex; gap: 8px; }
+  .theme-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border-hi);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .theme-dot.active { border-color: #fff; transform: scale(1.12); }
+
+  /*Status Select for My List*/
+  .status-select {
+    padding: 8px 14px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+
+  /* Skeletons */
+  .skel {
+    background: linear-gradient(90deg, var(--bg-elev) 25%, var(--card) 50%, var(--bg-elev) 75%);
+    background-size: 400% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-lg);
+  }
+
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── Touch & Rounding Polish ────────────────────────────────── */
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  button, input, select { touch-action: manipulation; }
+  .cozy-card:active { transform: scale(0.98); }
+
+  /* Touch devices: no sticky hover zoom, and always show remove buttons
+     (hover-only reveals are invisible/inaccessible on phones) */
+  @media (hover: none) {
+    .cozy-card:hover { transform: none; background: var(--bg-elev); border-color: var(--border); box-shadow: none; }
+    .cozy-card:hover .card-art img { transform: none; }
+    .card-play-pill { opacity: 0; }
+    .card-remove { opacity: 1; }
+    .cozy-card:hover .card-play-circle { transform: scale(0.85); }
+  }
+
+  /* ─── Tablet / Mid-size ─────────────────────────────────────── */
+  @media (max-width: 1040px) {
+    .theater-grid, .theater-info-card { grid-template-columns: 1fr; }
+    .theater-sheet { width: 100vw; height: 95vh; border-radius: 22px 22px 0 0; }
+  }
+  @media (max-width: 860px) {
+    .theater-topbar { flex-wrap: wrap; }
+    .theater-controls { width: 100%; justify-content: flex-end; }
+  }
+
+  /* ─── Mobile ────────────────────────────────────────────────── */
+  @media (max-width: 720px) {
+    body { background-attachment: scroll; } /* fixed backgrounds jank iOS scrolling */
+    .top-shell { top: 6px; padding: 8px 8px 0; }
+    .navbar { flex-wrap: wrap; border-radius: 22px; padding: 8px 10px; gap: 8px; }
+    .brand { padding: 2px 6px 2px 2px; }
+    .brand-blob { width: 34px; height: 34px; border-radius: 12px; font-size: 18px; }
+    .brand-name { font-size: 19px; }
+    .nav-pills { gap: 4px; margin-left: auto; }
+    .pill-btn { padding: 9px 12px; font-size: 13px; gap: 6px; }
+    .pill-btn svg { width: 16px; height: 16px; }
+    .icon-btn { width: 38px; height: 38px; }
+    .icon-btn svg { width: 17px; height: 17px; }
+
+    /* Search bar moves to its own wrapped row */
+    .omni-wrap { order: 3; max-width: 100%; flex-basis: 100%; }
+    /* 16px is the iOS minimum to prevent auto-zoom on focus */
+    .omni-input { font-size: 16px; padding: 10px 40px 10px 42px; }
+
+    .hub { padding: 14px 10px 56px; }
+    .spotlight { padding: 18px; min-height: 240px; margin-bottom: 16px; border-radius: 20px; }
+    .btn-big { padding: 12px 20px; font-size: 14px; }
+
+    .shelf-head { flex-wrap: wrap; row-gap: 2px; }
+    .shelf-rail { grid-auto-columns: 150px; gap: 10px; padding-bottom: 12px; }
+    .anime-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; }
+    .card-title { font-size: 14px; }
+    .filter-ribbon { padding-bottom: 10px; gap: 6px; }
+    .genre-pill, .ribbon-select { padding: 9px 14px; }
+    .ribbon-select { font-size: 16px; } /* keeps iOS from zooming on open */
+    .card-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(22, 19, 29, 0.85);
+      color: var(--fg);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      transition: 0.18s;
+    }
+
+    /* Theater drawer goes edge-to-edge full height on phones (dvh tracks mobile URL bar) */
+    .theater-sheet { width: 100vw; height: 95vh; height: 100dvh; border-radius: 18px 18px 0 0; }
+    .theater-topbar { padding: 10px 12px; row-gap: 8px; }
+    .theater-title-wrap { gap: 10px; }
+    .theater-title-wrap img { width: 34px; height: 46px; }
+    .theater-title-text h2 { font-size: 16px; }
+    .now-playing-pill { font-size: 11px; }
+    .theater-controls { width: 100%; gap: 8px; }
+    .status-select { padding: 8px 10px; font-size: 16px; }
+    .close-theater { padding: 8px 14px; font-size: 13px; }
+    .theater-body { padding: 14px 12px calc(28px + env(safe-area-inset-bottom)); gap: 16px; }
+    .theater-grid { gap: 14px; }
+    .player-bar { padding: 10px 12px; gap: 8px; }
+    .step-btn { padding: 9px 12px; font-size: 13px; }
+    .lang-switch button { padding: 7px 14px; }
+    .ep-box { padding: 14px; max-height: none; border-radius: 20px; }
+    .ep-jump-input { font-size: 16px; } /* iOS zoom guard */
+    .ep-grid-scroll { max-height: 300px; }
+    .theater-info-card { padding: 16px; gap: 18px; }
+    .rel-mini-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+
+    .vibe-popover { right: 10px; width: min(280px, calc(100vw - 20px)); }
+  }
+
+  /* ─── Small phones ──────────────────────────────────────────── */
+  @media (max-width: 430px) {
+    .brand-name { display: none; } /* keep just the "H" blob for room */
+    .pill-btn { padding: 9px 10px; font-size: 12.5px; }
+    .anime-grid { grid-template-columns: repeat(2, 1fr); }
+    .shelf-rail { grid-auto-columns: 140px; }
+    .spotlight { min-height: 220px; padding: 16px; }
+    .spotlight h1 { font-size: 23px; }
+    .spotlight-actions .btn-big { flex: 1; justify-content: center; }
+    .theater-controls { justify-content: space-between; }
+    .rel-mini-card { padding: 6px; }
+    .rel-mini-title { font-size: 12px; }
+  }
+</style>
+<link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+
+<aside class="sidebar" aria-label="Main navigation">
+  <div class="brand" id="homeBrand" role="button" tabindex="0" title="Back to home">
+    <div class="brand-blob" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 24L14 7l9 17M12 24L21 7l7 14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><span class="brand-name">AnimeTwin</span><small>Personal library</small></div>
+  </div>
+  <div class="side-label">WORKSPACE</div>
+  <nav class="nav-pills">
+    <button class="pill-btn active" id="navExplore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V21h-6v-7H9v7H3z"/></svg> Discover</button>
+    <button class="pill-btn" id="navMyList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> My Library <span class="badge" id="listCountBadge">0</span></button>
+    <button class="pill-btn" id="randomBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Surprise me</button>
+  </nav>
+  <div class="side-bottom">
+    <button class="pill-btn" id="vibeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg> Preferences</button>
+    <div class="side-note"><span class="status-dot"></span> Stored on this device</div>
+  </div>
+</aside>
+<div class="app-shell">
+<header class="top-shell">
+  <div class="navbar">
+    <div class="page-context"><span class="mobile-context">AnimeTwin</span></div>
+    <div class="omni-wrap">
+      <svg class="search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="omniSearch" class="omni-input" type="search" placeholder="Search anime titles..." autocomplete="off" aria-label="Search anime titles"/>
+      <button id="omniClear" class="omni-clear" title="Clear search">&times;</button>
+      <kbd class="search-key">/</kbd>
+    </div>
+  </div>
+</header>
+<!-- Quick Cozy Theme & Backup Popover -->
+<div class="vibe-popover" id="vibePopover">
+  <div style="font-family:var(--font-head);font-size:17px;margin-bottom:8px">Preferences</div>
+  <div class="vibe-row">
+    <span>Color theme</span>
+    <div class="theme-dots" id="themeDots">
+      <button class="theme-dot active" data-theme="" style="background:#ff8566" title="Sunset Plum"></button>
+      <button class="theme-dot" data-theme="theme-latte" style="background:#f59e0b" title="Warm Latte"></button>
+      <button class="theme-dot" data-theme="theme-matcha" style="background:#6ee7b7" title="Matcha Lounge"></button>
+    </div>
+  </div>
+  <div class="vibe-row">
+    <span>Default audio</span>
+    <div class="lang-switch" id="defaultLangSwitch">
+      <button class="active" data-dlang="sub">SUB</button>
+      <button data-dlang="dub">DUB</button>
+    </div>
+  </div>
+  <div class="vibe-row" style="gap:8px;padding-top:12px">
+    <button class="step-btn" id="exportDataBtn" style="flex:1;justify-content:center">Export</button>
+    <button class="step-btn" id="clearHistoryBtn" style="flex:1;justify-content:center;color:var(--danger)">Clear History</button>
+  </div>
+</div>
+
+<!-- Single-Page Main Hub -->
+<main class="hub" id="hub">
+  <!-- Spotlight Hero -->
+  <section class="spotlight" id="spotlight">
+    <div class="spotlight-bg" id="spotBg"></div>
+    <div class="spotlight-content" id="spotContent">
+      <div class="cozy-kicker">Featured</div>
+      <h1>Discover your next favorite.</h1>
+      <p class="spotlight-desc">Explore trending anime, build your library, and pick up where you left off.</p>
+    </div>
+  </section>
+
+  <!-- Unified Genre & Format Filter Bar -->
+  <div class="filter-ribbon" id="filterRibbon"></div>
+
+  <!-- Dynamic Content Area (Switches smoothly between Shelves, Live Search/Filter Grid, or My List) -->
+  <div id="stage"></div>
+</main></div>
+
+<!-- Sliding Theater Drawer (Player 2 Only + Smart Chunked Episode List) -->
+<div class="theater-backdrop" id="theaterBackdrop" inert>
+  <div class="theater-sheet" id="theaterSheet" role="dialog" aria-modal="true" aria-labelledby="thTitle">
+    <div class="theater-topbar">
+      <div class="theater-title-wrap">
+        <img id="thPoster" src="" alt="" />
+        <div class="theater-title-text">
+          <h2 id="thTitle">Select an Anime</h2>
+          <div class="now-playing-pill" id="thStatus">Episode 1 · SUB</div>
+        </div>
+      </div>
+      <div class="theater-controls">
+        <select id="thListStatus" class="status-select" title="Save to My List">
+          <option value="">+ Add to My List</option>
+          <option value="Watching">Watching</option>
+          <option value="Plan to Watch">Plan to Watch</option>
+          <option value="Completed">Completed</option>
+          <option value="On Hold">On Hold</option>
+          <option value="Dropped">Dropped</option>
+        </select>
+        <button class="step-btn" id="popoutBtn" title="Open stream in clean popup window">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Popup
+        </button>
+        <button class="close-theater" id="closeTheaterBtn">
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <div class="theater-body">
+      <div class="theater-grid">
+        <!-- Player 2 Stage -->
+        <div class="player-stage">
+          <iframe title="Anime player" id="playerFrame" src="about:blank" allowfullscreen allow="autoplay; fullscreen; encrypted-media; picture-in-picture" scrolling="no"></iframe>
+          <div class="player-bar">
+            <div class="ep-step-btns">
+              <button class="step-btn" id="prevEpBtn">← Prev Ep</button>
+              <button class="step-btn" id="nextEpBtn">Next Ep →</button>
+            </div>
+            <div class="lang-switch" id="theaterLangSwitch">
+              <button class="active" data-lang="sub">SUB</button>
+              <button data-lang="dub">DUB</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Chunked Episode Browser -->
+        <div class="ep-box">
+          <div class="ep-box-head">
+            <h3>Episodes</h3>
+            <span class="ep-total-pill" id="epTotalLabel">0 eps</span>
+          </div>
+          <div class="ep-ranges" id="epRanges"></div>
+          <div class="ep-jump-row">
+            <input type="number" min="1" class="ep-jump-input" id="epJumpInput" placeholder="Jump to episode # (e.g. 1089)..." />
+            <button class="step-btn" id="epJumpBtn">Go</button>
+          </div>
+          <div class="ep-grid-scroll" id="epGrid"></div>
+        </div>
+      </div>
+
+      <!-- About & Related Row -->
+      <div class="theater-info-card">
+        <div>
+          <h3>Story & Details</h3>
+          <div class="spotlight-meta" id="thMetaChips" style="margin-top:10px"></div>
+          <p class="syn-text" id="thSynopsis"></p>
+        </div>
+        <div>
+          <h3>Related & Next Up</h3>
+          <div class="rel-mini-grid" id="thRelated"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Core State & Player 2 Stream Builder ──────────────────────────
+const PLAYER_2_URL = (id, ep, lang) => `https://ani.pm/embed/ani/${id}/${ep}/${lang}`;
+
+const GENRES = [
+  "All", "Action", "Adventure", "Comedy", "Drama", "Fantasy",
+  "Romance", "Sci-Fi", "Slice of Life", "Mystery", "Supernatural", "Sports", "Thriller"
+];
+
+let state = {
+  mode: "explore", // "explore" | "mylist"
+  query: "",
+  genre: "All",
+  format: "",
+  sort: "POPULARITY_DESC",
+  listFilter: "All",
+  language: localStorage.getItem("hugo_lang") || "sub",
+  theme: localStorage.getItem("hugo_theme") || "",
+  homeCache: null,
+  activeAnime: null,
+  currentEp: 1,
+  totalEps: 1,
+  currentChunk: 0
+};
+
+// Known long-running airing anime minimum episode counts in case AniList returns null for both `episodes` & `nextAiringEpisode`
+const KNOWN_LONG_EPS = {
+  21: 1122,   // One Piece
+  235: 1150,  // Detective Conan
+  247: 1200,  // Shin-chan
+  1960: 1500  // Doraemon
+};
+
+// Apply saved theme
+if (state.theme) document.body.className = state.theme;
+
+// ─── LocalStorage Helpers ──────────────────────────────────────────
+function getContinue() {
+  try { return JSON.parse(localStorage.getItem("hugo_continue") || "[]"); } catch { return []; }
+}
+function saveContinue(list) {
+  localStorage.setItem("hugo_continue", JSON.stringify(list.slice(0, 24)));
+}
+function recordWatchProgress(anime, ep) {
+  let list = getContinue().filter(x => Number(x.id) !== Number(anime.id));
+  list.unshift({
+    id: anime.id,
+    title: getTitle(anime),
+    cover: anime.coverImage?.extraLarge || anime.coverImage?.large || anime.cover || "",
+    episodes: resolveEpisodeCount(anime),
+    lastEp: ep,
+    score: anime.averageScore || null,
+    format: anime.format || "TV"
+  });
+  saveContinue(list);
+}
+function removeContinueItem(id) {
+  saveContinue(getContinue().filter(x => Number(x.id) !== Number(id)));
+}
+
+function getMyList() {
+  try { return JSON.parse(localStorage.getItem("hugo_mylist") || "[]"); } catch { return []; }
+}
+function saveMyList(list) {
+  localStorage.setItem("hugo_mylist", JSON.stringify(list));
+  updateListBadge();
+}
+function updateListBadge() {
+  document.getElementById("listCountBadge").textContent = getMyList().length;
+}
+function setMyListStatus(anime, status) {
+  let list = getMyList().filter(x => Number(x.anilistId || x.id) !== Number(anime.id));
+  if (status) {
+    list.unshift({
+      id: anime.id,
+      anilistId: anime.id,
+      title: getTitle(anime),
+      poster: anime.coverImage?.extraLarge || anime.coverImage?.large || anime.cover || "",
+      episodes: resolveEpisodeCount(anime),
+      status
+    });
+  }
+  saveMyList(list);
+}
+
+// ─── AniList GraphQL Helper & Smart Episode Count Resolver ─────────
+const MEDIA_FIELDS = `
+  id
+  title { english romaji }
+  coverImage { extraLarge large }
+  bannerImage
+  episodes
+  nextAiringEpisode { episode }
+  format
+  status
+  genres
+  averageScore
+  duration
+  startDate { year }
+  description(asHtml: false)
+`;
+
+async function anilist(query, variables = {}) {
+  const res = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({ query, variables })
+  });
+  if (!res.ok) throw new Error("AniList request failed");
+  const json = await res.json();
+  if (json.errors?.length || !json.data) throw new Error("AniList returned an error");
+  return json.data;
+}
+
+function getTitle(m) {
+  if (!m) return "Unknown";
+  if (typeof m.title === "string") return m.title;
+  return m.title?.english || m.title?.romaji || "Untitled";
+}
+
+function esc(str) {
+  const d = document.createElement("div");
+  d.textContent = str || "";
+  return d.innerHTML;
+}
+
+/**
+ * Fixes One Piece & ongoing series!
+ * When an anime is still RELEASING, AniList sets `episodes: null` and puts the latest count in `nextAiringEpisode.episode - 1`.
+ */
+function resolveEpisodeCount(m) {
+  if (!m) return 12;
+  const knownMin = KNOWN_LONG_EPS[Number(m.id)] || 0;
+  if (m.episodes && m.episodes > 0) return Math.max(m.episodes, knownMin);
+  if (m.nextAiringEpisode && m.nextAiringEpisode.episode > 1) {
+    return Math.max(m.nextAiringEpisode.episode - 1, knownMin);
+  }
+  if (Array.isArray(m.streamingEpisodes) && m.streamingEpisodes.length > 0) {
+    return Math.max(m.streamingEpisodes.length, knownMin);
+  }
+  if (knownMin > 0) return knownMin;
+  return m.status === "RELEASING" ? 24 : 12;
+}
+
+// ─── Filter Ribbon Builder ─────────────────────────────────────────
+function renderRibbon() {
+  const ribbon = document.getElementById("filterRibbon");
+  const pills = GENRES.map(g => `
+    <button class="genre-pill ${state.genre === g && state.mode === 'explore' ? 'active' : ''}" data-genre="${g}">
+      ${g === "All" ? "All genres" : g}
+    </button>
+  `).join("");
+
+  ribbon.innerHTML = `
+    <div class="filter-top">
+      <div class="filter-heading">Browse catalog</div>
+      <div class="filter-controls">
+    <select class="ribbon-select" id="formatSelect" title="Filter by format">
+      <option value="" ${state.format === "" ? "selected" : ""}>All Formats</option>
+      <option value="TV" ${state.format === "TV" ? "selected" : ""}>TV Series</option>
+      <option value="MOVIE" ${state.format === "MOVIE" ? "selected" : ""}>Movies</option>
+      <option value="OVA" ${state.format === "OVA" ? "selected" : ""}>OVA</option>
+      <option value="ONA" ${state.format === "ONA" ? "selected" : ""}>ONA</option>
+    </select>
+    <select class="ribbon-select" id="sortSelect" title="Sort discoveries" aria-label="Sort discoveries">
+      <option value="POPULARITY_DESC" ${state.sort === "POPULARITY_DESC" ? "selected" : ""}>Most popular</option>
+      <option value="TRENDING_DESC" ${state.sort === "TRENDING_DESC" ? "selected" : ""}>Trending</option>
+      <option value="SCORE_DESC" ${state.sort === "SCORE_DESC" ? "selected" : ""}>Highest rated</option>
+      <option value="START_DATE_DESC" ${state.sort === "START_DATE_DESC" ? "selected" : ""}>Newest</option>
+    </select>
+      </div>
+    </div>
+    <div class="genre-track" aria-label="Filter by genre">${pills}</div>
+  `;
+
+  ribbon.querySelectorAll(".genre-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = "explore";
+      state.genre = btn.dataset.genre;
+      syncNavPills();
+      renderRibbon();
+      refreshStage();
+    });
+  });
+
+  document.getElementById("sortSelect").addEventListener("change", e => {
+    state.mode = "explore";
+    state.sort = e.target.value;
+    syncNavPills();
+    refreshStage();
+  });
+  document.getElementById("formatSelect").addEventListener("change", (e) => {
+    state.mode = "explore";
+    state.format = e.target.value;
+    syncNavPills();
+    refreshStage();
+  });
+}
+
+function syncNavPills() {
+  document.getElementById("navExplore").classList.toggle("active", state.mode === "explore");
+  document.getElementById("navMyList").classList.toggle("active", state.mode === "mylist");
+}
+
+// ─── Card HTML Builder ─────────────────────────────────────────────
+function buildCard(m, opts = {}) {
+  const title = getTitle(m);
+  const cover = m.coverImage?.extraLarge || m.coverImage?.large || m.cover || m.poster || "";
+  const eps = resolveEpisodeCount(m);
+  const score = m.averageScore ? `★ ${m.averageScore}%` : "";
+  const subText = opts.lastEp
+    ? `Resume Ep ${opts.lastEp} · ${eps} eps`
+    : `${m.format || "TV"} · ${eps} eps${m.startDate?.year ? ` · ${m.startDate.year}` : ""}`;
+
+  return `
+    <article class="cozy-card" data-id="${m.id || m.anilistId}">
+      <div class="card-art">
+        ${cover ? `<img src="${cover}" alt="${esc(title)}" loading="lazy" />` : ""}
+        <div class="card-floating-tags">
+          ${score ? `<span class="mini-badge score">${score}</span>` : `<span></span>`}
+          ${opts.lastEp ? `<span class="mini-badge ep-tag">EP ${opts.lastEp}</span>` : (opts.statusBadge ? `<span class="mini-badge ep-tag">${esc(opts.statusBadge)}</span>` : "")}
+        </div>
+        ${opts.removable ? `<button class="card-remove" data-remove="${m.id || m.anilistId}" title="Remove">&times;</button>` : ""}
+        <div class="card-play-pill">
+          <div class="card-play-circle">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(title)}</div>
+        <div class="card-sub">${esc(subText)}</div>
+      </div>
+    </article>
+  `;
+}
+
+// ─── Spotlight Banner ──────────────────────────────────────────────
+function renderSpotlight(anime) {
+  if (!anime) return;
+  const bg = anime.bannerImage || anime.coverImage?.extraLarge || anime.coverImage?.large || "";
+  document.getElementById("spotBg").style.backgroundImage = `url('${bg}')`;
+  const title = getTitle(anime);
+  const eps = resolveEpisodeCount(anime);
+  const desc = (anime.description || "").replace(/<[^>]*>/g, "");
+
+  document.getElementById("spotContent").innerHTML = `
+    <div class="cozy-kicker"><span class="live-dot"></span> Featured</div>
+    <h1>${esc(title)}</h1>
+    <div class="spotlight-meta">
+      ${anime.averageScore ? `<span class="chip gold">★ ${anime.averageScore}% Score</span>` : ""}
+      <span class="chip">${anime.format || "TV"}</span>
+      <span class="chip">${eps} Episodes</span>
+      ${(anime.genres || []).slice(0, 3).map(g => `<span class="chip">${esc(g)}</span>`).join("")}
+    </div>
+    <p class="spotlight-desc">${esc(desc)}</p>
+    <div class="spotlight-actions">
+      <button class="btn-big btn-primary" id="spotWatchBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Watch Now
+      </button>
+      <button class="btn-big btn-soft" id="spotRandomBtn">
+        Surprise me
+      </button>
+    </div>
+  `;
+
+  document.getElementById("spotWatchBtn").addEventListener("click", () => openAnimeDrawer(anime.id));
+  document.getElementById("spotRandomBtn").addEventListener("click", openRandomAnime);
+}
+
+let stageRequest = 0;
+// ─── Main Stage Controller (No Multi-Page Clutter) ─────────────────
+async function refreshStage() {
+  const request = ++stageRequest;
+  const stage = document.getElementById("stage");
+  const spot = document.getElementById("spotlight");
+  document.getElementById("filterRibbon").style.display = state.mode === "mylist" ? "none" : "";
+
+  // 1. My List View (inline)
+  if (state.mode === "mylist") {
+    spot.style.display = "none";
+    renderMyListStage(stage);
+    return;
+  }
+
+  // 2. Active Search or Genre/Format Filter Grid (inline)
+  const hasFilter = state.query.trim().length > 0 || state.genre !== "All" || state.format !== "" || state.sort !== "POPULARITY_DESC";
+  if (hasFilter) {
+    spot.style.display = "none";
+    await renderFilteredGrid(stage, request);
+    return;
+  }
+
+  // 3. Default Cozy Lounge Shelves
+  spot.style.display = "flex";
+  await renderLoungeShelves(stage, request);
+}
+
+async function renderLoungeShelves(stage, request) {
+  if (!state.homeCache) {
+    stage.innerHTML = `
+      <div class="shelf">
+        <div class="shelf-head"><h2 class="shelf-title">Warming up the projector...</h2></div>
+        <div class="anime-grid">
+          ${Array.from({ length: 6 }).map(() => `<div class="skel" style="aspect-ratio:2/3"></div>`).join("")}
+        </div>
+      </div>`;
+    try {
+      const data = await anilist(`{
+        trending: Page(page: 1, perPage: 14) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { ${MEDIA_FIELDS} } }
+        popular: Page(page: 1, perPage: 14) { media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ${MEDIA_FIELDS} } }
+        top: Page(page: 1, perPage: 14) { media(type: ANIME, sort: SCORE_DESC, isAdult: false) { ${MEDIA_FIELDS} } }
+      }`);
+      state.homeCache = data;
+    } catch (e) {
+      if (request !== stageRequest) return;
+      stage.innerHTML = `<div class="empty-state"><h2>Discovery is unavailable</h2><p>Check your connection and try again.</p><button class="step-btn" id="retryDiscovery">Retry</button></div>`;
+      document.getElementById("retryDiscovery").onclick = () => refreshStage();
+      return;
+    }
+  }
+
+  if (request !== stageRequest) return;
+  const { trending, popular, top } = state.homeCache;
+  if (trending?.media?.length) {
+    renderSpotlight(trending.media[0]);
+  }
+
+  const cw = getContinue();
+  const continueShelf = cw.length ? `
+    <section class="shelf">
+      <div class="shelf-head">
+        <h2 class="shelf-title">Continue watching <span class="sub">${cw.length} saved</span></h2>
+      </div>
+      <div class="shelf-rail">
+        ${cw.map(item => buildCard(item, { lastEp: item.lastEp, removable: true })).join("")}
+      </div>
+    </section>
+  ` : "";
+
+  stage.innerHTML = `
+    ${continueShelf}
+    <section class="shelf">
+      <div class="shelf-head">
+        <h2 class="shelf-title">Trending now <span class="sub">Most watched right now</span></h2>
+      </div>
+      <div class="shelf-rail">
+        ${(trending?.media || []).map(m => buildCard(m)).join("")}
+      </div>
+    </section>
+    <section class="shelf">
+      <div class="shelf-head">
+        <h2 class="shelf-title">Popular favorites <span class="sub">Beloved classics & hits</span></h2>
+      </div>
+      <div class="shelf-rail">
+        ${(popular?.media || []).map(m => buildCard(m)).join("")}
+      </div>
+    </section>
+    <section class="shelf">
+      <div class="shelf-head">
+        <h2 class="shelf-title">Highest rated <span class="sub">Top community scores</span></h2>
+      </div>
+      <div class="shelf-rail">
+        ${(top?.media || []).map(m => buildCard(m)).join("")}
+      </div>
+    </section>
+  `;
+}
+
+async function renderFilteredGrid(stage, request) {
+  stage.innerHTML = `
+    <div class="shelf-head" style="margin-top:8px">
+      <h2 class="shelf-title">Searching the library...</h2>
+    </div>
+    <div class="anime-grid">
+      ${Array.from({ length: 10 }).map(() => `<div class="skel" style="aspect-ratio:2/3"></div>`).join("")}
+    </div>
+  `;
+
+  const vars = { page: 1 };
+  const decls = ["$page: Int"];
+  const args = ["type: ANIME", "isAdult: false", `sort: ${state.sort}`];
+
+  if (state.query.trim()) {
+    decls.push("$search: String");
+    args.push("search: $search");
+    vars.search = state.query.trim();
+  }
+  if (state.genre && state.genre !== "All") {
+    decls.push("$genre: String");
+    args.push("genre: $genre");
+    vars.genre = state.genre;
+  }
+  if (state.format) {
+    decls.push("$format: MediaFormat");
+    args.push("format: $format");
+    vars.format = state.format;
+  }
+
+  try {
+    const gql = `query(${decls.join(",")}){ Page(page: $page, perPage: 36) { pageInfo { hasNextPage } media(${args.join(",")}){ ${MEDIA_FIELDS} } } }`;
+    const data = await anilist(gql, vars);
+    if (request !== stageRequest) return;
+    const results = data?.Page?.media || [];
+
+    const heading = state.query.trim()
+      ? `Results for "${esc(state.query.trim())}"`
+      : `${state.genre !== "All" ? state.genre : "All"} Anime`;
+
+    if (!results.length) {
+      stage.innerHTML = `
+        <div style="text-align:center;padding:60px 20px">
+          <h2>No anime matched that vibe</h2>
+          <p style="color:var(--muted);margin-top:6px">Try clearing a filter or searching a different title.</p>
+        </div>`;
+      return;
+    }
+
+    stage.innerHTML = `
+      <div class="shelf-head" style="margin-top:8px">
+        <h2 class="shelf-title">${heading} <span class="sub">${results.length} titles</span></h2>
+        <button class="step-btn" id="resetFiltersBtn">Reset Filters</button>
+      </div>
+      <div class="anime-grid">
+        ${results.map(m => buildCard(m)).join("")}
+      </div>
+      ${data?.Page?.pageInfo?.hasNextPage ? '<div class="load-more-wrap"><button class="step-btn" id="loadMoreBtn">Load more titles</button></div>' : ''}
+    `;
+
+    let page = 1;
+    const more = document.getElementById("loadMoreBtn");
+    if (more) more.onclick = async () => {
+      more.disabled = true;
+      more.textContent = "Loading…";
+      try {
+        const next = await anilist(gql, { ...vars, page: page + 1 });
+        if (request !== stageRequest) return;
+        page++;
+        stage.querySelector(".anime-grid").insertAdjacentHTML("beforeend", (next.Page?.media || []).map(m => buildCard(m)).join(""));
+        if (!next.Page?.pageInfo?.hasNextPage) more.parentElement.remove();
+      } catch {
+        more.textContent = "Retry loading";
+      } finally {
+        more.disabled = false;
+        if (more.textContent === "Loading…") more.textContent = "Load more titles";
+      }
+    };
+
+    document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
+      state.query = "";
+      state.genre = "All";
+      state.format = "";
+      state.sort = "POPULARITY_DESC";
+      document.getElementById("omniSearch").value = "";
+      document.getElementById("omniClear").classList.remove("show");
+      renderRibbon();
+      refreshStage();
+    });
+  } catch (e) {
+    if (request !== stageRequest) return;
+    stage.innerHTML = `<div class="empty-state"><h2>Could not load results</h2><p>Check your connection and try again.</p><button class="step-btn" id="retrySearch">Retry</button></div>`;
+    document.getElementById("retrySearch").onclick = () => refreshStage();
+  }
+}
+
+function renderMyListStage(stage) {
+  const list = getMyList();
+  const statuses = ["All", "Watching", "Plan to Watch", "Completed", "On Hold", "Dropped"];
+  const filtered = state.listFilter === "All" ? list : list.filter(x => x.status === state.listFilter);
+
+  const tabsHtml = statuses.map(s => `
+    <button class="genre-pill ${state.listFilter === s ? 'active' : ''}" data-lstatus="${s}">
+      ${s} (${s === "All" ? list.length : list.filter(x => x.status === s).length})
+    </button>
+  `).join("");
+
+  stage.innerHTML = `
+    <div class="shelf-head" style="margin-top:6px">
+      <h2 class="shelf-title">My library</h2>
+    </div>
+    <div class="filter-ribbon">${tabsHtml}</div>
+    ${filtered.length ? `
+      <div class="anime-grid">
+        ${filtered.map(item => buildCard(item, { statusBadge: item.status, removable: true })).join("")}
+      </div>
+    ` : `
+      <div style="text-align:center;padding:64px 20px;background:var(--bg-elev);border-radius:var(--radius-xl);border:1px solid var(--border)">
+        <h2>Nothing saved here yet!</h2>
+        <p style="color:var(--muted);margin-top:6px">Open any anime and pick a status in the top bar to save it to your list.</p>
+      </div>
+    `}
+  `;
+
+  stage.querySelectorAll("[data-lstatus]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.listFilter = btn.dataset.lstatus;
+      renderMyListStage(stage);
+    });
+  });
+}
+
+// ─── Theater Drawer & Chunked Episode System (Fixes One Piece!) ────
+let drawerRequest = 0;
+let drawerReturnFocus = null;
+async function openAnimeDrawer(anilistId) {
+  const request = ++drawerRequest;
+  const backdrop = document.getElementById("theaterBackdrop");
+  if (!backdrop.classList.contains("open")) drawerReturnFocus = document.activeElement;
+  backdrop.inert = false;
+  backdrop.classList.add("open");
+  document.body.style.overflow = "hidden";
+  state.activeAnime = null;
+  document.getElementById("playerFrame").src = "about:blank";
+  document.getElementById("closeTheaterBtn").focus({ preventScroll: true });
+  document.querySelector(".theater-body").scrollTop = 0;
+
+  document.getElementById("thTitle").textContent = "Loading anime...";
+  document.getElementById("thStatus").textContent = "Fetching episodes...";
+  document.getElementById("epGrid").innerHTML = "";
+  document.getElementById("epRanges").innerHTML = "";
+
+  try {
+    const data = await anilist(`
+      query($id: Int) {
+        Media(id: $id, type: ANIME) {
+          ${MEDIA_FIELDS}
+          streamingEpisodes { title }
+          relations {
+            edges {
+              relationType
+              node { id type title { english romaji } coverImage { large } format episodes nextAiringEpisode { episode } }
+            }
+          }
+          recommendations(perPage: 6, sort: RATING_DESC) {
+            edges {
+              node {
+                mediaRecommendation { id title { english romaji } coverImage { large } format episodes nextAiringEpisode { episode } }
+              }
+            }
+          }
+        }
+      }
+    `, { id: Number(anilistId) });
+
+    if (request !== drawerRequest) return;
+    const media = data.Media;
+    state.activeAnime = media;
+    state.totalEps = resolveEpisodeCount(media);
+
+    // Check saved episode from Continue Watching
+    const saved = getContinue().find(x => Number(x.id) === Number(media.id));
+    state.currentEp = saved?.lastEp ? Math.min(saved.lastEp, state.totalEps) : 1;
+
+    populateTheaterDrawer(media);
+    playEpisode(state.currentEp);
+  } catch (e) {
+    if (request !== drawerRequest) return;
+    console.error(e);
+    document.getElementById("thTitle").textContent = "Could not load details";
+  }
+}
+
+function populateTheaterDrawer(media) {
+  const title = getTitle(media);
+  const poster = media.coverImage?.extraLarge || media.coverImage?.large || "";
+  document.getElementById("thPoster").src = poster;
+  document.getElementById("thTitle").textContent = title;
+  document.getElementById("epTotalLabel").textContent = `${state.totalEps} Episodes`;
+
+  // Sync My List status dropdown
+  const existing = getMyList().find(x => Number(x.id || x.anilistId) === Number(media.id));
+  document.getElementById("thListStatus").value = existing ? existing.status : "";
+
+  // Sync SUB/DUB buttons
+  document.querySelectorAll("#theaterLangSwitch button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === state.language);
+  });
+
+  // Build Range Chunks (100 episodes per chunk so 1,100+ episodes render smoothly!)
+  const CHUNK_SIZE = 100;
+  const totalChunks = Math.ceil(state.totalEps / CHUNK_SIZE);
+  const rangesEl = document.getElementById("epRanges");
+
+  if (totalChunks > 1) {
+    const chips = [];
+    for (let c = 0; c < totalChunks; c++) {
+      const start = c * CHUNK_SIZE + 1;
+      const end = Math.min((c + 1) * CHUNK_SIZE, state.totalEps);
+      chips.push(`<button class="range-chip" data-chunk="${c}">${start}–${end}</button>`);
+    }
+    rangesEl.innerHTML = chips.join("");
+    rangesEl.querySelectorAll(".range-chip").forEach(btn => {
+      btn.addEventListener("click", () => renderEpisodeChunk(Number(btn.dataset.chunk)));
+    });
+  } else {
+    rangesEl.innerHTML = "";
+  }
+
+  const initialChunk = Math.floor((state.currentEp - 1) / CHUNK_SIZE);
+  renderEpisodeChunk(initialChunk);
+
+  // Meta Chips & Synopsis
+  const chips = [
+    media.averageScore ? `<span class="chip gold">★ ${media.averageScore}%</span>` : "",
+    media.format ? `<span class="chip">${media.format}</span>` : "",
+    media.status ? `<span class="chip">${media.status}</span>` : "",
+    media.startDate?.year ? `<span class="chip">${media.startDate.year}</span>` : "",
+    ...(media.genres || []).map(g => `<span class="chip">${esc(g)}</span>`)
+  ].join("");
+  document.getElementById("thMetaChips").innerHTML = chips;
+  document.getElementById("thSynopsis").textContent = (media.description || "No description available.").replace(/<[^>]*>/g, "");
+
+  // Related & Recommendations
+  const related = [];
+  const seen = new Set([media.id]);
+  (media.relations?.edges || []).forEach(e => {
+    if (e.node && e.node.type === "ANIME" && !seen.has(e.node.id)) {
+      seen.add(e.node.id);
+      related.push({ ...e.node, rel: e.relationType });
+    }
+  });
+  (media.recommendations?.edges || []).forEach(e => {
+    const rec = e.node?.mediaRecommendation;
+    if (rec && !seen.has(rec.id)) {
+      seen.add(rec.id);
+      related.push({ ...rec, rel: "RECOMMENDED" });
+    }
+  });
+
+  const relEl = document.getElementById("thRelated");
+  relEl.innerHTML = related.slice(0, 6).map(r => `
+    <div class="rel-mini-card" data-relid="${r.id}">
+      <img src="${r.coverImage?.large || ''}" alt="" loading="lazy" />
+      <div>
+        <div class="rel-mini-title">${esc(getTitle(r))}</div>
+        <div style="font-size:11px;color:var(--accent);font-family:var(--font-mono);margin-top:2px">${esc((r.rel || "").replace(/_/g, " "))}</div>
+      </div>
+    </div>
+  `).join("") || `<p style="color:var(--faint);font-size:13px">No related titles found.</p>`;
+
+  relEl.querySelectorAll(".rel-mini-card").forEach(card => {
+    card.addEventListener("click", () => openAnimeDrawer(Number(card.dataset.relid)));
+  });
+}
+
+function renderEpisodeChunk(chunkIdx) {
+  const CHUNK_SIZE = 100;
+  state.currentChunk = chunkIdx;
+  const start = chunkIdx * CHUNK_SIZE + 1;
+  const end = Math.min((chunkIdx + 1) * CHUNK_SIZE, state.totalEps);
+
+  document.querySelectorAll("#epRanges .range-chip").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.chunk) === chunkIdx);
+  });
+
+  const btns = [];
+  for (let ep = start; ep <= end; ep++) {
+    btns.push(`<button class="ep-pill ${ep === state.currentEp ? 'active' : ''}" data-ep="${ep}">${ep}</button>`);
+  }
+  const grid = document.getElementById("epGrid");
+  grid.innerHTML = btns.join("");
+
+  const activeBtn = grid.querySelector(".ep-pill.active");
+  if (activeBtn) {
+    const top = activeBtn.offsetTop;
+    if (top < grid.scrollTop) grid.scrollTop = top;
+    else if (top + activeBtn.offsetHeight > grid.scrollTop + grid.clientHeight)
+      grid.scrollTop = top + activeBtn.offsetHeight - grid.clientHeight;
+  }
+}
+
+function playEpisode(epNum) {
+  if (!state.activeAnime) return;
+  const ep = Math.max(1, Math.min(Number(epNum) || 1, state.totalEps));
+  state.currentEp = ep;
+
+  // Ensure correct 100-episode chunk is visible
+  const targetChunk = Math.floor((ep - 1) / 100);
+  if (targetChunk !== state.currentChunk || !document.getElementById("epGrid").children.length) {
+    renderEpisodeChunk(targetChunk);
+  } else {
+    document.querySelectorAll("#epGrid .ep-pill").forEach(b => {
+      b.classList.toggle("active", Number(b.dataset.ep) === ep);
+    });
+  }
+
+  // Stream exclusively via Player 2 (ani.pm/embed)
+  const streamUrl = PLAYER_2_URL(state.activeAnime.id, ep, state.language);
+  document.getElementById("playerFrame").src = streamUrl;
+  document.getElementById("thStatus").textContent = `Episode ${ep} of ${state.totalEps} · ${state.language.toUpperCase()}`;
+
+  document.getElementById("prevEpBtn").disabled = ep <= 1;
+  document.getElementById("nextEpBtn").disabled = ep >= state.totalEps;
+
+  recordWatchProgress(state.activeAnime, ep);
+}
+
+function closeTheaterDrawer() {
+  const backdrop = document.getElementById("theaterBackdrop");
+  if (!backdrop.classList.contains("open")) return;
+  ++drawerRequest;
+  backdrop.classList.remove("open");
+  backdrop.inert = true;
+  document.getElementById("playerFrame").src = "about:blank";
+  document.body.style.overflow = "";
+  state.activeAnime = null;
+  refreshStage();
+  if (drawerReturnFocus?.isConnected) drawerReturnFocus.focus();
+  drawerReturnFocus = null;
+}
+
+async function openRandomAnime() {
+  try {
+    const page = Math.floor(Math.random() * 25) + 1;
+    const data = await anilist(`
+      query($page: Int) {
+        Page(page: $page, perPage: 25) {
+          media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { id }
+        }
+      }
+    `, { page });
+    const list = data?.Page?.media || [];
+    if (list.length) {
+      const pick = list[Math.floor(Math.random() * list.length)];
+      openAnimeDrawer(pick.id);
+    }
+  } catch (e) {}
+}
+
+// ─── Event Listeners ───────────────────────────────────────────────
+document.getElementById("stage").addEventListener("click", (e) => {
+  const rmBtn = e.target.closest("[data-remove]");
+  if (rmBtn) {
+    e.stopPropagation();
+    const id = Number(rmBtn.dataset.remove);
+    if (state.mode === "mylist") {
+      saveMyList(getMyList().filter(x => Number(x.id || x.anilistId) !== id));
+    } else {
+      removeContinueItem(id);
+    }
+    refreshStage();
+    return;
+  }
+
+  const card = e.target.closest(".cozy-card");
+  if (card && card.dataset.id) {
+    openAnimeDrawer(Number(card.dataset.id));
+  }
+});
+
+// Episode grid clicks & jump input
+document.getElementById("epGrid").addEventListener("click", (e) => {
+  const pill = e.target.closest(".ep-pill");
+  if (pill) playEpisode(Number(pill.dataset.ep));
+});
+
+function handleEpisodeJump() {
+  const val = Number(document.getElementById("epJumpInput").value);
+  if (val >= 1) playEpisode(val);
+}
+document.getElementById("epJumpBtn").addEventListener("click", handleEpisodeJump);
+document.getElementById("epJumpInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") handleEpisodeJump();
+});
+
+document.getElementById("prevEpBtn").addEventListener("click", () => playEpisode(state.currentEp - 1));
+document.getElementById("nextEpBtn").addEventListener("click", () => playEpisode(state.currentEp + 1));
+
+// SUB / DUB toggle inside drawer
+document.getElementById("theaterLangSwitch").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-lang]");
+  if (!btn) return;
+  state.language = btn.dataset.lang;
+  localStorage.setItem("hugo_lang", state.language);
+  document.querySelectorAll("#theaterLangSwitch button").forEach(b => b.classList.toggle("active", b === btn));
+  playEpisode(state.currentEp);
+});
+
+// My List status selector inside drawer
+document.getElementById("thListStatus").addEventListener("change", (e) => {
+  if (!state.activeAnime) return;
+  setMyListStatus(state.activeAnime, e.target.value);
+});
+
+// Popup player window
+document.getElementById("popoutBtn").addEventListener("click", () => {
+  if (!state.activeAnime) return;
+  const url = PLAYER_2_URL(state.activeAnime.id, state.currentEp, state.language);
+  const win = window.open("about:blank", "_blank");
+  if (win) {
+    win.document.write(`<!doctype html><html><head><title>${esc(getTitle(state.activeAnime))} - Ep ${state.currentEp}</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{width:100%;height:100%;border:0}</style></head><body><iframe src="${url}" allowfullscreen allow="autoplay; fullscreen"></iframe></body></html>`);
+    win.document.close();
+  }
+});
+
+// Close drawer via button, backdrop click, or Escape key
+document.getElementById("closeTheaterBtn").addEventListener("click", closeTheaterDrawer);
+document.getElementById("theaterBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "theaterBackdrop") closeTheaterDrawer();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeTheaterDrawer();
+    document.getElementById("vibePopover").classList.remove("open");
+  }
+});
+
+// Live Omnibar Search (Debounced)
+let searchTimer = null;
+const omniSearch = document.getElementById("omniSearch");
+const omniClear = document.getElementById("omniClear");
+
+omniSearch.addEventListener("input", () => {
+  const q = omniSearch.value;
+  omniClear.classList.toggle("show", q.length > 0);
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.mode = "explore";
+    state.query = q;
+    syncNavPills();
+    refreshStage();
+  }, 280);
+});
+
+omniClear.addEventListener("click", () => {
+  omniSearch.value = "";
+  omniClear.classList.remove("show");
+  state.query = "";
+  refreshStage();
+});
+
+// Top Navigation
+document.getElementById("homeBrand").addEventListener("click", () => {
+  state.mode = "explore";
+  state.query = "";
+  state.genre = "All";
+  state.format = "";
+  state.sort = "POPULARITY_DESC";
+  omniSearch.value = "";
+  omniClear.classList.remove("show");
+  syncNavPills();
+  renderRibbon();
+  refreshStage();
+});
+
+document.getElementById("navExplore").addEventListener("click", () => {
+  state.mode = "explore";
+  syncNavPills();
+  refreshStage();
+});
+
+document.getElementById("navMyList").addEventListener("click", () => {
+  state.mode = "mylist";
+  syncNavPills();
+  refreshStage();
+});
+
+document.getElementById("randomBtn").addEventListener("click", openRandomAnime);
+
+// Cozy Vibe Popover
+const vibeBtn = document.getElementById("vibeBtn");
+const vibePopover = document.getElementById("vibePopover");
+
+vibeBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  vibePopover.classList.toggle("open");
+  // Anchor just below the button so it clears the tall wrapped navbar on mobile
+  if (vibePopover.classList.contains("open")) {
+    const r = vibeBtn.getBoundingClientRect();
+    const panel = vibePopover.getBoundingClientRect();
+    if (window.innerWidth > 900) {
+      vibePopover.style.left = Math.round(r.right + 14) + "px";
+      vibePopover.style.right = "auto";
+      vibePopover.style.top = Math.max(10, Math.round(r.bottom - panel.height)) + "px";
+    } else {
+      vibePopover.style.left = "auto";
+      vibePopover.style.right = "10px";
+      vibePopover.style.top = Math.max(10, Math.min(Math.round(r.bottom + 10), Math.round(r.top - panel.height - 10), window.innerHeight - panel.height - 10)) + "px";
+    }
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!vibePopover.contains(e.target) && e.target !== vibeBtn) {
+    vibePopover.classList.remove("open");
+  }
+});
+
+document.getElementById("themeDots").addEventListener("click", (e) => {
+  const dot = e.target.closest(".theme-dot");
+  if (!dot) return;
+  state.theme = dot.dataset.theme;
+  document.body.className = state.theme;
+  localStorage.setItem("hugo_theme", state.theme);
+  document.querySelectorAll(".theme-dot").forEach(d => d.classList.toggle("active", d === dot));
+});
+
+document.getElementById("defaultLangSwitch").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-dlang]");
+  if (!btn) return;
+  state.language = btn.dataset.dlang;
+  localStorage.setItem("hugo_lang", state.language);
+  document.querySelectorAll("#defaultLangSwitch button").forEach(b => b.classList.toggle("active", b === btn));
+});
+
+document.getElementById("exportDataBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ myList: getMyList(), continueWatching: getContinue(), annotations: JSON.parse(localStorage.getItem("hugo_annotations") || "{}") }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "animetwin-backup.json";
+  a.click();
+});
+
+document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+  localStorage.removeItem("hugo_continue");
+  vibePopover.classList.remove("open");
+  refreshStage();
+});
+
+// Boot
+updateListBadge();
+renderRibbon();
+refreshStage();
+</script>
+<script src="studio.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
